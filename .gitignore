@@ -1,0 +1,12 @@
+# 本地工单（本地文件模式 tracker）与临时产物
+/.scratch/
+/coverage.out
+
+# 日志与归档（示例、测试在临时目录外产生的文件）
+/logs/
+*.log
+*.log.*
+*.bak
+*.bak.gz
+
+.DS_Store
