@@ -34,6 +34,24 @@ slogrouter 是受 Yii2 `yii\log\Target` 启发的 Go `log/slog` 多目标路由�
 | [Go API](api.md) | 构造、选项、Rule、Target 接口、RouterHandler 的派生与关闭 |
 | [生产注意事项](production.md) | 并发模型、优雅关闭、at-most-once、错误处理与容量规划 |
 
+## 可运行示例
+
+仓库 `examples/` 下有三个可直接运行的完整示例，在仓库根目录执行：
+
+```shell
+go run ./examples/yaml           # 从 logging.yaml 加载，演示三种分类注入方式与五类 Target
+go run ./examples/programmatic   # 纯代码组装 Router 与各 Target
+go run ./examples/custom-target  # 注册自定义 Target 类型并从 params 解析参数
+```
+
+| 示例 | 内容 |
+| --- | --- |
+| [`examples/yaml`](../examples/yaml/) | `logging.yaml` 覆盖 discard+final、console、file、syslog、webhook；调用点属性、`WithCategory` 与子 Logger 三种分类注入方式 |
+| [`examples/programmatic`](../examples/programmatic/) | 不依赖 YAML，用构造函数与选项拼出等价路由 |
+| [`examples/custom-target`](../examples/custom-target/) | `RegisterTargetFactory` 注册工厂、`params` 解析，以及非 handler 型 Target 的扁平键表现 |
+
+示例的文件输出写到 `os.MkdirTemp` 创建的临时目录并在结束前清理，不会污染仓库。
+
 ## 相关文档
 
 - [项目 README](../README.md)：项目概览与最短示例。

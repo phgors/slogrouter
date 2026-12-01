@@ -100,6 +100,7 @@ router := slogrouter.New(
 - [文件](docs/targets/file.md) / [syslog](docs/targets/syslog.md) / [webhook](docs/targets/webhook.md)：各 Target 的行为与限制。
 - [自定义 Target](docs/custom-target.md) 与 [Go API](docs/api.md)。
 - [生产注意事项](docs/production.md)：并发、关闭、投递保证与容量规划。
+- [可运行示例](examples/)：从 YAML、纯代码与自定义 Target 三条路径的完整示例。
 - [变更记录](CHANGELOG.md)。
 
 维护者文档：[设计规格](dev-docs/design.md)、[术语表](CONTEXT.md)、
@@ -132,6 +133,14 @@ slogrouter/
 │   ├── getting-started.md
 │   ├── production.md
 │   └── routing.md
+├── examples/
+│   ├── custom-target/
+│   │   └── main.go
+│   ├── programmatic/
+│   │   └── main.go
+│   └── yaml/
+│       ├── logging.yaml
+│       └── main.go
 ├── .gitignore
 ├── .golangci.yml
 ├── AGENTS.md

@@ -157,6 +157,7 @@ defer router.Close()
 
 ## 下一步
 
+- 跑一遍完整示例：[examples/](../examples/) 下 `yaml`、`programmatic`、`custom-target` 三份可运行代码
 - 配齐全部字段：[配置参考](configuration.md)
 - 弄清路由语义：[路由与分发](routing.md)
 - 选具体 Target：[文件](targets/file.md)、[syslog](targets/syslog.md)、[webhook](targets/webhook.md)

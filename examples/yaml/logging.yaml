@@ -1,0 +1,58 @@
+# examples/yaml 的配置样例：演示 discard+final、console、file、syslog、webhook 五种 Target。
+#
+# 示例程序在加载前会把下面两个占位符替换成运行时值，因此不需要手工修改本文件：
+#   __LOG_DIR__     -> os.MkdirTemp 创建的临时日志目录（运行结束自动清理）
+#   __WEBHOOK_URL__ -> 示例内启动的本地 HTTP 服务地址
+#
+# 在仓库根目录执行 `go run ./examples/yaml` 即可观察路由结果。
+targets:
+  # 独占 Target：health. 前缀的日志在这里被丢弃，命中后不再向后分发。
+  - type: discard
+    min_level: debug
+    categories: ["health."]
+    final: true
+
+  # 控制台：info 及以上级别的全部日志，文本格式写入标准输出。
+  - type: console
+    min_level: info
+    categories: ["*"]
+    console:
+      stream: stdout
+      json: false
+
+  # 文件：只收集 db. 前缀的 debug 及以上日志，按天轮转并输出 JSON。
+  - type: file
+    min_level: debug
+    categories: ["db."]
+    file:
+      dir: __LOG_DIR__
+      prefix: app
+      daily: true
+      max_size_mb: 10
+      max_backups: 3
+      max_age: 7
+      compress: true
+      json: true
+
+  # syslog：warn 及以上级别，通过 UDP 发往本地回环地址。
+  # 本机没有 syslog 服务时报文会被内核丢弃，不影响示例运行（UDP 无连接）。
+  - type: syslog
+    min_level: warn
+    syslog:
+      network: udp
+      address: "127.0.0.1:514"
+      facility: local3
+      tag: slogrouter-example
+      hostname: example-host
+
+  # webhook：error 及以上级别，批次异步投递到示例内启动的本地 HTTP 服务。
+  # 真实环境请换成自己的地址与凭据，这里的令牌只是占位符。
+  - type: webhook
+    min_level: error
+    webhook:
+      url: __WEBHOOK_URL__
+      headers:
+        Authorization: Bearer your-secret-token
+      timeout: 2s
+      batch_size: 10
+      flush_interval: 500ms
