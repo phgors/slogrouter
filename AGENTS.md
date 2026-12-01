@@ -10,10 +10,12 @@
 
 ## 分支
 
-- 长期分支 `main`（发布点）+ `develop`（集成分支）。
-- 开发一律从 `develop` 切 `feat/<slug>`，`--ff-only` 合回 `develop`，合入后 `git branch -d` 删除；不同时存在多条任务分支。
-- `main` 仅由 `develop` 以 `--ff-only` 快进并打 `v*` tag，禁止直推。
-- 不改写已提交历史（rebase / amend / squash / force push 一律禁止）。
+- 长期分支 `main`（发布点）+ `develop`（集成分支），两者均启用分支保护：要求 PR 且 CI 检查通过，禁止直推与 force push。
+- 开发一律从 `develop` 切任务分支（`fix/<slug>`、`feat/<slug>` 等），推送后经 PR 落地：
+  `git push -u origin <branch>` -> `gh pr create --base develop` -> CI 全绿 -> `gh pr merge <num> --rebase --delete-branch`；
+  合入后删除任务分支，不同时存在多条任务分支。
+- `main` 同样由 `develop` 经 PR 合入（`--base main`），发布时再从 `main` 打 `v*` tag，禁止直推。
+- 不改写已提交历史（本地 rebase / amend / squash / force push 一律禁止）。
 
 ## 提交
 
