@@ -83,6 +83,28 @@ router := slogrouter.New(
 )
 ```
 
+也可以把日志汇聚后异步批量投递到外部系统。`SinkTarget` 接收自定义发送函数，`WebhookTarget`
+把批次以 JSON 数组 POST 到 webhook 地址：
+
+```go
+webhook := slogrouter.NewWebhookTarget(
+	slogrouter.WebhookConfig{
+		URL:     "https://logs.example.com/ingest",
+		Headers: map[string]string{"Authorization": "Bearer <token>"},
+	},
+	slogrouter.WithBatchSize(100),
+	slogrouter.WithFlushInterval(2*time.Second),
+	slogrouter.WithErrorHandler(func(err error) {
+		// 投递失败或队列满时同步回调；在此接入监控或指标。
+		log.Println("webhook 投递失败:", err)
+	}),
+)
+defer webhook.Close()
+```
+
+汇聚目标采用 at-most-once 语义：日志调用方永不阻塞；发送失败的批次丢弃后经错误回调报告，
+不重试；队列满时丢弃新条目并回调 `ErrQueueFull`；`Close` 把缓冲刷写完毕后停止后台协程。
+
 ## 目录结构
 
 ```text
@@ -115,11 +137,13 @@ slogrouter/
 ├── target_file.go
 ├── target_file_test.go
 ├── target_handler.go
+├── target_sink.go
+├── target_sink_test.go
 ├── target_syslog.go
 └── target_syslog_test.go
 ```
 
-汇聚等其余 Target 与 YAML 配置加载由后续工单补齐。
+YAML 配置加载由后续工单补齐。
 
 ## 文档
 
