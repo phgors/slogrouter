@@ -105,11 +105,17 @@ slogrouter/
 ├── LICENSE
 ├── README.md
 ├── doclinks_test.go
+├── example_test.go
 ├── go.mod
-└── go.sum
+├── go.sum
+├── options.go
+├── router.go
+├── router_test.go
+├── target_discard.go
+└── target_handler.go
 ```
 
-库源码（`router.go`、`target_*.go`、`config.go` 等）、`docs/` 使用文档与 `examples/` 示例由后续工单补齐。
+文件、syslog、汇聚等其余 Target 与 YAML 配置加载由后续工单补齐。
 
 ## 文档
 
