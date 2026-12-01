@@ -340,42 +340,47 @@ func TestFileTargetMaxAge(t *testing.T) {
 		t.Fatalf("写入失败: %v", err)
 	}
 
+	// 两次轮转显式传入相差 1ms 的时间。归档名由传入时间决定，跨毫秒保证两个名字不同：
+	// 若两次轮转落在同一毫秒，第一次轮转的后台清理可能先删掉过期归档，第二次轮转随后
+	// 复用这个刚释放的名字，等待“该路径消失”就会与真实清理结果脱节。
+	first := time.Now()
+	second := first.Add(time.Millisecond)
+
 	sink := target.sink
 	sink.mu.Lock()
-	err = sink.rotateLocked(time.Now())
+	err = sink.rotateLocked(first)
 	sink.mu.Unlock()
 	if err != nil {
-		t.Fatalf("轮转失败: %v", err)
+		t.Fatalf("第一次轮转失败: %v", err)
 	}
 
 	archives := listArchives(t, dir, fileArchiveRe("app", false))
 	if len(archives) != 1 {
-		t.Fatalf("轮转后归档数 = %d, 期望 1: %v", len(archives), archives)
+		t.Fatalf("第一次轮转后归档数 = %d, 期望 1: %v", len(archives), archives)
 	}
 	expired := filepath.Join(dir, archives[0])
-	past := time.Now().Add(-48 * time.Hour)
+	past := first.Add(-48 * time.Hour)
 	if err := os.Chtimes(expired, past, past); err != nil {
 		t.Fatalf("调整归档修改时间失败: %v", err)
 	}
 
 	sink.mu.Lock()
-	err = sink.rotateLocked(time.Now())
+	err = sink.rotateLocked(second)
 	sink.mu.Unlock()
 	if err != nil {
 		t.Fatalf("第二次轮转失败: %v", err)
 	}
 
+	// 第二次轮转的归档名与第一次不同，清理结果可以按路径稳定断言。
+	keptName := "app.log." + second.Format(archiveStampFormat) + ".bak"
 	waitFor(t, 5*time.Second, "过期归档被清理", func() bool {
 		_, statErr := os.Stat(expired)
 		return os.IsNotExist(statErr)
 	})
 
 	remaining := listArchives(t, dir, fileArchiveRe("app", false))
-	if len(remaining) != 1 {
-		t.Fatalf("清理后归档数 = %d, 期望 1: %v", len(remaining), remaining)
-	}
-	if remaining[0] == filepath.Base(expired) {
-		t.Errorf("过期的归档 %q 未被清理", expired)
+	if len(remaining) != 1 || remaining[0] != keptName {
+		t.Fatalf("清理后归档 = %v, 期望只有 %q", remaining, keptName)
 	}
 }
 
