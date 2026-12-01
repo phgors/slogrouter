@@ -4,9 +4,36 @@ import (
 	"bytes"
 	"fmt"
 	"log/slog"
+	"strings"
 
 	"github.com/phgors/slogrouter"
 )
+
+// ExampleLoadFromReader 演示从 YAML 文本构建 Router。
+func ExampleLoadFromReader() {
+	doc := `
+targets:
+  - type: discard
+    min_level: debug
+    categories: ["health."]
+    final: true
+  - type: console
+    console:
+      json: true
+`
+
+	router, err := slogrouter.LoadFromReader(strings.NewReader(doc))
+	if err != nil {
+		panic(err)
+	}
+	defer func() {
+		_ = router.Close()
+	}()
+
+	fmt.Println("router ready")
+	// Output:
+	// router ready
+}
 
 // ExampleNew 演示用代码直接组装 Router 并分发日志。
 func ExampleNew() {
