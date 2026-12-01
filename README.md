@@ -114,10 +114,12 @@ slogrouter/
 ├── target_discard.go
 ├── target_file.go
 ├── target_file_test.go
-└── target_handler.go
+├── target_handler.go
+├── target_syslog.go
+└── target_syslog_test.go
 ```
 
-syslog、汇聚等其余 Target 与 YAML 配置加载由后续工单补齐。
+汇聚等其余 Target 与 YAML 配置加载由后续工单补齐。
 
 ## 文档
 
