@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - develop
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test (Go ${{ matrix.go }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        go:
+          - "1.22"
+          - "stable"
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v7
+      - name: 安装 Go
+        uses: actions/setup-go@v7
+        with:
+          go-version: ${{ matrix.go }}
+          cache: true
+      - name: 静态检查
+        run: go vet ./...
+      - name: 构建
+        run: go build ./...
+      - name: 竞态测试
+        run: go test -race ./...
+
+  lint:
+    name: Lint (stable)
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v7
+      - name: 安装 Go
+        uses: actions/setup-go@v7
+        with:
+          go-version: "stable"
+          cache: true
+      - name: golangci-lint
+        uses: golangci/golangci-lint-action@v9
+        with:
+          version: v2.15.0
